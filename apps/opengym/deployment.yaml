@@ -66,6 +66,9 @@
           }, {
             name: "TRUST_PROXY",
             value: "1",
+          }, {
+            name: "MEDIA_UPLOADS",
+            value: "0",
           }],
           ports: [{
             name: "api",

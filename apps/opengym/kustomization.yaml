@@ -23,11 +23,11 @@
   ],
   images: [{
     name: "ghcr.io/duartesantos8/opengym-api",
-    newTag: "1.4.3",
-    digest: "sha256:21d1fde39470d9c91424db51be64f5dd57c75b0b493345016f1d6e268dceae16",
+    newTag: "1.4.5",
+    digest: "sha256:397c83e9ac33a413bc8f21e66b2e55038100fc7f9da900d80be28b30fbb12ea8",
   }, {
     name: "ghcr.io/duartesantos8/opengym-web",
-    newTag: "1.4.3",
-    digest: "sha256:e77ef879d10549acc88a888e0cd4d566592c5680bee6436b05071678fcf8b512",
+    newTag: "1.4.5",
+    digest: "sha256:e621677554302a0e1745e3b8c90acddc7d7149e118c4d683d51c13aa88f47d27",
   }],
 }
