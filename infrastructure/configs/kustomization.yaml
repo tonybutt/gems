@@ -7,5 +7,6 @@
     "openebs",
     "cert-manager",
     "oauth2-proxy",
+    "zfs",
   ],
 }

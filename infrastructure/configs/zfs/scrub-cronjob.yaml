@@ -1,0 +1,46 @@
+---
+{
+  apiVersion: "batch/v1",
+  kind: "CronJob",
+  metadata: {
+    name: "zpool-scrub",
+    namespace: "zfs-system",
+  },
+  spec: {
+    schedule: "0 3 * * 0",
+    concurrencyPolicy: "Forbid",
+    successfulJobsHistoryLimit: 1,
+    failedJobsHistoryLimit: 3,
+    jobTemplate: {
+      spec: {
+        backoffLimit: 0,
+        template: {
+          spec: {
+            nodeSelector: {
+              kubernetes.io/hostname: "gem-master-0",
+            },
+            hostPID: true,
+            restartPolicy: "Never",
+            containers: [{
+              name: "scrub",
+              image: "docker.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+              command: [
+                "nsenter",
+                "-t",
+                "1",
+                "-m",
+                "--",
+                "zpool",
+                "scrub",
+                "photos",
+              ],
+              securityContext: {
+                privileged: true,
+              },
+            }],
+          },
+        },
+      },
+    },
+  },
+}
