@@ -1,0 +1,32 @@
+---
+{
+  apiVersion: "storage.k8s.io/v1",
+  kind: "StorageClass",
+  metadata: {
+    name: "photos-ssd",
+    namespace: "openebs",
+    annotations: {
+      kustomize.toolkit.fluxcd.io/force: "enabled",
+      cas.openebs.io/config: "\
+         - name: StorageType\n\
+        \  value: hostpath\n\
+         - name: BasePath\n\
+        \  value: /var/mnt/photos\n\
+        ",
+    },
+  },
+  provisioner: "openebs.io/local",
+  volumeBindingMode: "WaitForFirstConsumer",
+  reclaimPolicy: "Retain",
+  parameters: {
+    hostpath: "/var/mnt/photos",
+  },
+  allowedTopologies: [{
+    matchLabelExpressions: [{
+      key: "kubernetes.io/hostname",
+      values: [
+        "gem-master-0",
+      ],
+    }],
+  }],
+}
