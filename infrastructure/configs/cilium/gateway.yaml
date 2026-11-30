@@ -53,6 +53,28 @@
           },
         },
       },
+    }, {
+      name: "https-immich-lan",
+      protocol: "HTTPS",
+      port: 443,
+      hostname: "immich-lan.abutt.dev",
+      tls: {
+        mode: "Terminate",
+        certificateRefs: [{
+          name: "immich-lan-tls",
+          namespace: "immich",
+        }],
+      },
+      allowedRoutes: {
+        namespaces: {
+          from: "Selector",
+          selector: {
+            matchLabels: {
+              kubernetes.io/metadata.name: "immich",
+            },
+          },
+        },
+      },
     }],
   },
 }

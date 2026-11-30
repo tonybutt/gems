@@ -1,0 +1,86 @@
+---
+# One policy object; each rule selects a role, which puts those pods in
+# default-deny for ingress except what is listed.
+{
+  apiVersion: "cilium.io/v2",
+  kind: "CiliumNetworkPolicy",
+  metadata: {
+    name: "immich-ingress",
+  },
+  specs: [{
+    endpointSelector: {
+      matchLabels: {
+        gems.abutt.dev/role: "server",
+      },
+    },
+    ingress: [{
+      fromEntities: [
+        "ingress",
+        "host",
+      ],
+      toPorts: [{
+        ports: [{
+          port: "2283",
+          protocol: "TCP",
+        }],
+      }],
+    }],
+  }, {
+    endpointSelector: {
+      matchLabels: {
+        gems.abutt.dev/role: "ml",
+      },
+    },
+    ingress: [{
+      fromEndpoints: [{
+        matchLabels: {
+          gems.abutt.dev/role: "server",
+        },
+      }],
+      toPorts: [{
+        ports: [{
+          port: "3003",
+          protocol: "TCP",
+        }],
+      }],
+    }],
+  }, {
+    endpointSelector: {
+      matchLabels: {
+        gems.abutt.dev/role: "valkey",
+      },
+    },
+    ingress: [{
+      fromEndpoints: [{
+        matchLabels: {
+          gems.abutt.dev/role: "server",
+        },
+      }],
+      toPorts: [{
+        ports: [{
+          port: "6379",
+          protocol: "TCP",
+        }],
+      }],
+    }],
+  }, {
+    endpointSelector: {
+      matchLabels: {
+        gems.abutt.dev/role: "postgres",
+      },
+    },
+    ingress: [{
+      fromEndpoints: [{
+        matchLabels: {
+          gems.abutt.dev/role: "server",
+        },
+      }],
+      toPorts: [{
+        ports: [{
+          port: "5432",
+          protocol: "TCP",
+        }],
+      }],
+    }],
+  }],
+}
