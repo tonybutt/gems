@@ -1,0 +1,7 @@
+# chart: piraeus-charts/snapshot-controller
+# version: 5.4.1
+# repo: https://piraeus.io/helm-charts/
+# namespace: kube-system
+# release-name: snapshot-controller
+# CRDs (snapshot.storage.k8s.io v1) are already installed in the cluster.
+installCRDs: false
