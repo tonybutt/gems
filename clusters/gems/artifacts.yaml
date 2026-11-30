@@ -68,6 +68,13 @@
         to: "@artifact/",
       }],
     }, {
+      name: "app-immich",
+      originRevision: "@monorepo",
+      copy: [{
+        from: "@monorepo/apps/immich/**",
+        to: "@artifact/",
+      }],
+    }, {
       name: "app-jcu-site",
       originRevision: "@monorepo",
       copy: [{
