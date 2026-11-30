@@ -153,3 +153,5 @@ The CronJob `immich-photos-snapshot` takes a snapshot of `immich-photos` every d
 4. When you are done, delete the restore PVC: `kubectl -n immich delete pvc immich-photos-restore`.
 
 Do not run `zfs rollback` on the pool to restore the library. It throws away every change made after the snapshot, and destroys every newer snapshot. Use it only if the whole library is lost, and only after you have checked the rollback target.
+
+zfs-photos volumes mount in one pod at a time, so workloads using them need `strategy: Recreate`, and one-off pods that mount the library need the server scaled to 0 first.

@@ -47,4 +47,5 @@ for w in immich-machine-learning immich-valkey; do
   o=$(yq "select((.kind==\"Deployment\" or .kind==\"StatefulSet\") and .metadata.name==\"${w}\")" <<<"$out")
   [ "$(yq '[.. | select(tag == "!!str" and . == "immich-config")] | length' <<<"$o")" = 0 ]
 done
+[ "$(yq '.spec.strategy.type' <<<"$srv")" = Recreate ]
 echo PASS
