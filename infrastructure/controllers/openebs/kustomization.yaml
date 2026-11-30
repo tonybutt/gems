@@ -7,4 +7,24 @@
     "ns.yaml",
     "manifests/openebs.yaml",
   ],
+  # The chart embeds a snapshot-controller sidecar; the standalone
+  # kube-system/snapshot-controller is the single controller.
+  patches: [{
+    target: {
+      kind: "Deployment",
+      name: "openebs-zfs-localpv-controller",
+    },
+    patch: "\
+       apiVersion: apps/v1\n\
+       kind: Deployment\n\
+       metadata:\n\
+      \  name: openebs-zfs-localpv-controller\n\
+       spec:\n\
+      \  template:\n\
+      \    spec:\n\
+      \      containers:\n\
+      \        - name: snapshot-controller\n\
+      \          $patch: delete\n\
+      ",
+  }],
 }

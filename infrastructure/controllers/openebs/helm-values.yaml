@@ -10,13 +10,13 @@ loki:
 alloy:
   enabled: false
 
-# Engine selection - only enable LocalPV Hostpath
+# Engine selection - LocalPV Hostpath + ZFS LocalPV
 engines:
   local:
     lvm:
       enabled: false
     zfs:
-      enabled: false
+      enabled: true
   replicated:
     mayastor:
       enabled: false
@@ -35,3 +35,19 @@ localpv-provisioner:
   hostpathClass:
     # We create our own StorageClass with WaitForFirstConsumer
     enabled: false
+
+# ZFS LocalPV - pool and kernel module exist only on gem-master-0 (Talos zfs extension)
+zfs-localpv:
+  crds:
+    csi:
+      volumeSnapshots:
+        # VolumeSnapshot CRDs already exist in the cluster (snapshot-controller)
+        enabled: false
+  zfs:
+    # Talos zfs extension installs host binaries under /usr/local/sbin
+    bin: /usr/local/sbin/zfs
+  zfsNode:
+    nodeSelector:
+      kubernetes.io/hostname: gem-master-0
+    tolerations:
+      - operator: Exists
