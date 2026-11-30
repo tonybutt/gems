@@ -31,6 +31,9 @@
           }, {
             name: "MPLCONFIGDIR",
             value: "/tmp/matplotlib-config",
+          }, {
+            name: "MACHINE_LEARNING_MODEL_REVISION",
+            value: "v2",
           }],
           securityContext: {
             allowPrivilegeEscalation: false,

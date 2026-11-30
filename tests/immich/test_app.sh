@@ -21,4 +21,12 @@ p=$(yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-librar
 [ "$(yq '.spec.storageClassName' <<<"$p")" = photos-ssd ]
 [ "$(yq '.spec.resources.requests.storage' <<<"$p")" = 200Gi ]
 yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-ml-cache") | .spec.storageClassName' <<<"$out" | grep -qx openebs-hostpath
+for w in immich-server immich-machine-learning; do
+  o=$(yq "select(.kind==\"Deployment\" and .metadata.name==\"${w}\")" <<<"$out")
+  img=$(yq '.spec.template.spec.containers[0].image' <<<"$o")
+  [[ "$img" =~ ^ghcr\.io/immich-app/${w}:v3\.4\.2@sha256:[0-9a-f]{64}$ ]]
+done
+o=$(yq 'select(.kind=="Deployment" and .metadata.name=="immich-machine-learning")' <<<"$out")
+rev=$(yq '.spec.template.spec.containers[0].env[] | select(.name=="MACHINE_LEARNING_MODEL_REVISION") | .value' <<<"$o")
+[ "$rev" = v2 ]
 echo PASS
