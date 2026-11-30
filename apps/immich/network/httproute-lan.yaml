@@ -15,6 +15,23 @@
       "immich-lan.abutt.dev",
     ],
     rules: [{
+      matches: [{
+        path: {
+          type: "RegularExpression",
+          value: "(?i)/api/auth/admin-sign-up.*",
+        },
+      }],
+      filters: [{
+        type: "RequestRedirect",
+        requestRedirect: {
+          path: {
+            type: "ReplaceFullPath",
+            replaceFullPath: "/",
+          },
+          statusCode: 302,
+        },
+      }],
+    }, {
       backendRefs: [{
         name: "immich-server",
         port: 2283,
