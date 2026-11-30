@@ -53,4 +53,6 @@ grep -qx zfs <<<"$l"
 if grep -rl "pool-admin-pod" --include='kustomization.y*ml' . >/dev/null 2>&1; then echo "pod referenced"; exit 1; fi
 # create-pool.sh default is plan-only (no --yes path executes create)
 grep -q 'pool-admin-pod.yaml' "$S"
+# mixed 250G/240G disks need -f
+grep -q "ZPOOL create -f " "$S"
 echo PASS

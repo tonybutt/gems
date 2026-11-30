@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Create the `photos` zpool on gem-master-0 via a privileged admin pod.
 # Default is plan-only: prints the zpool command. Pass --yes to run it.
-# This script never wipes anything; `zpool create` (without -f) refuses disks
-# that hold a filesystem or pool.
+# `zpool create -f` is needed because mirror A mixes a 250G and a 240G disk.
+# The script's own checks guard against touching the wrong disk: exactly 4
+# usbv3 by-path disks, 240-260GB, all blank, and no existing pool `photos`.
 set -euo pipefail
 
 CTRL_A="pci-0000:00:0d.0"
@@ -129,7 +130,7 @@ for d in "${disks[@]}"; do
 done
 
 layout=$(pair_disks "${disks[@]}")
-cmd="$ZPOOL create -o ashift=12 -o autotrim=on -O compression=lz4 -O atime=off -O xattr=sa -O acltype=posixacl photos $layout"
+cmd="$ZPOOL create -f -o ashift=12 -o autotrim=on -O compression=lz4 -O atime=off -O xattr=sa -O acltype=posixacl photos $layout"
 echo "Planned command: $cmd"
 
 if [ "$YES" -ne 1 ]; then

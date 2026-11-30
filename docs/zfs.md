@@ -88,7 +88,7 @@ The pool has these settings: `ashift=12`, `autotrim=on`, and a root dataset with
 
 1. Print the plan. It changes nothing: `talos/zfs/create-pool.sh --plan-only`.
 2. Read the plan. Each mirror should get one disk from controller `pci-0000:00:0d.0` and one from `pci-0000:00:14.0` where possible. Only sda is on `pci-0000:00:0d.0`, so sda pairs with one Kingston disk, and the other two Kingston disks pair together. Check every by-path in the plan against the table above. If one does not match, stop.
-3. Create the pool: `talos/zfs/create-pool.sh --yes`.
+3. Create the pool: `talos/zfs/create-pool.sh --yes`. The script passes `-f` to `zpool create` because mirror A mixes 250G and 240G disks.
 4. The script prints `zpool status photos` at the end and then deletes the admin pod. Check that every disk and both mirrors say `ONLINE`. Later checks use the pod again, see "Pool health".
 
 ## Merge and verify
