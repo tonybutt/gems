@@ -1,0 +1,94 @@
+---
+{
+  apiVersion: "batch/v1",
+  kind: "CronJob",
+  metadata: {
+    name: "immich-photos-snapshot",
+  },
+  spec: {
+    schedule: "0 4 * * *",
+    concurrencyPolicy: "Forbid",
+    successfulJobsHistoryLimit: 1,
+    failedJobsHistoryLimit: 3,
+    jobTemplate: {
+      spec: {
+        backoffLimit: 1,
+        template: {
+          metadata: {
+            labels: {
+              gems.abutt.dev/role: "snapshot",
+              app.kubernetes.io/name: "immich-photos-snapshot",
+            },
+          },
+          spec: {
+            serviceAccountName: "immich-photos-snapshot",
+            automountServiceAccountToken: true,
+            restartPolicy: "Never",
+            securityContext: {
+              runAsNonRoot: true,
+              runAsUser: 65534,
+              runAsGroup: 65534,
+              seccompProfile: {
+                type: "RuntimeDefault",
+              },
+            },
+            containers: [{
+              name: "snapshot",
+              image: "docker.io/alpine/k8s:1.32.0@sha256:4c28b0f0c6accfa07fa449493ea936291e4ff1270500571d73f75bb406676c3b",
+              command: [
+                "/bin/sh",
+                "-ec",
+              ],
+              args: [
+                "\
+                   name=\"immich-photos-$(date -u +%Y%m%d)\"\n\
+                   kubectl create -f - <<EOF\n\
+                   apiVersion: snapshot.storage.k8s.io/v1\n\
+                   kind: VolumeSnapshot\n\
+                   metadata:\n\
+                  \  name: ${name}\n\
+                  \  labels:\n\
+                  \    gems.abutt.dev/snapshot: immich-photos\n\
+                   spec:\n\
+                  \  volumeSnapshotClassName: zfs-photos\n\
+                  \  source:\n\
+                  \    persistentVolumeClaimName: immich-photos\n\
+                   EOF\n\
+                   cutoff=$(date -u -d @$(( $(date -u +%s) - 1209600 )) +%Y-%m-%dT%H:%M:%SZ)\n\
+                   kubectl get volumesnapshots -l gems.abutt.dev/snapshot=immich-photos -o jsonpath='{range .items[*]}{.metadata.name} {.metadata.creationTimestamp}{\"\\n\"}{end}' |\n\
+                   while read -r n ts; do\n\
+                  \  [ -n \"$n\" ] || continue\n\
+                  \  if [ \"$ts\" \\< \"$cutoff\" ]; then\n\
+                  \    kubectl delete volumesnapshot \"$n\"\n\
+                  \  fi\n\
+                   done\n\
+                  ",
+              ],
+              env: [{
+                name: "HOME",
+                value: "/tmp",
+              }],
+              securityContext: {
+                allowPrivilegeEscalation: false,
+                readOnlyRootFilesystem: true,
+                capabilities: {
+                  drop: [
+                    "ALL",
+                  ],
+                },
+              },
+              volumeMounts: [{
+                name: "tmp",
+                mountPath: "/tmp",
+              }],
+            }],
+            volumes: [{
+              name: "tmp",
+              emptyDir: {},
+            }],
+          },
+        },
+      },
+    },
+  },
+}

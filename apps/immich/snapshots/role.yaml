@@ -1,0 +1,22 @@
+---
+{
+  apiVersion: "rbac.authorization.k8s.io/v1",
+  kind: "Role",
+  metadata: {
+    name: "immich-photos-snapshot",
+  },
+  rules: [{
+    apiGroups: [
+      "snapshot.storage.k8s.io",
+    ],
+    resources: [
+      "volumesnapshots",
+    ],
+    verbs: [
+      "create",
+      "get",
+      "list",
+      "delete",
+    ],
+  }],
+}
