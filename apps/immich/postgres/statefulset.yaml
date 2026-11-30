@@ -1,0 +1,142 @@
+---
+{
+  apiVersion: "apps/v1",
+  kind: "StatefulSet",
+  metadata: {
+    name: "immich-postgres",
+  },
+  spec: {
+    serviceName: "immich-postgres",
+    replicas: 1,
+    selector: {
+      matchLabels: {
+        gems.abutt.dev/role: "postgres",
+      },
+    },
+    template: {
+      metadata: {
+        labels: {
+          gems.abutt.dev/role: "postgres",
+          app.kubernetes.io/name: "immich-postgres",
+        },
+      },
+      spec: {
+        securityContext: {
+          runAsNonRoot: true,
+          runAsUser: 999,
+          runAsGroup: 999,
+          fsGroup: 999,
+          seccompProfile: {
+            type: "RuntimeDefault",
+          },
+        },
+        containers: [{
+          name: "postgres",
+          image: "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
+          ports: [{
+            name: "postgres",
+            containerPort: 5432,
+          }],
+          env: [{
+            name: "POSTGRES_USER",
+            valueFrom: {
+              secretKeyRef: {
+                name: "immich-db",
+                key: "DB_USERNAME",
+              },
+            },
+          }, {
+            name: "POSTGRES_PASSWORD",
+            valueFrom: {
+              secretKeyRef: {
+                name: "immich-db",
+                key: "DB_PASSWORD",
+              },
+            },
+          }, {
+            name: "POSTGRES_DB",
+            valueFrom: {
+              secretKeyRef: {
+                name: "immich-db",
+                key: "DB_DATABASE_NAME",
+              },
+            },
+          }, {
+            name: "POSTGRES_INITDB_ARGS",
+            value: "--data-checksums",
+          }, {
+            name: "PGDATA",
+            value: "/var/lib/postgresql/data/pgdata",
+          }],
+          securityContext: {
+            allowPrivilegeEscalation: false,
+            readOnlyRootFilesystem: true,
+            capabilities: {
+              drop: [
+                "ALL",
+              ],
+            },
+          },
+          readinessProbe: {
+            exec: {
+              command: [
+                "sh",
+                "-c",
+                "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"",
+              ],
+            },
+            periodSeconds: 10,
+          },
+          resources: {
+            requests: {
+              cpu: "100m",
+              memory: "256Mi",
+            },
+            limits: {
+              memory: "1Gi",
+            },
+          },
+          volumeMounts: [{
+            name: "data",
+            mountPath: "/var/lib/postgresql/data",
+          }, {
+            name: "run",
+            mountPath: "/var/run/postgresql",
+          }, {
+            name: "tmp",
+            mountPath: "/tmp",
+          }, {
+            name: "etc-postgresql",
+            mountPath: "/etc/postgresql",
+          }],
+        }],
+        volumes: [{
+          name: "run",
+          emptyDir: {},
+        }, {
+          name: "tmp",
+          emptyDir: {},
+        }, {
+          name: "etc-postgresql",
+          emptyDir: {},
+        }],
+      },
+    },
+    volumeClaimTemplates: [{
+      metadata: {
+        name: "data",
+      },
+      spec: {
+        accessModes: [
+          "ReadWriteOnce",
+        ],
+        storageClassName: "openebs-hostpath",
+        resources: {
+          requests: {
+            storage: "10Gi",
+          },
+        },
+      },
+    }],
+  },
+}
