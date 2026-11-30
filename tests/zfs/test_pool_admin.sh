@@ -55,4 +55,5 @@ if grep -rl "pool-admin-pod" --include='kustomization.y*ml' . >/dev/null 2>&1; t
 grep -q 'pool-admin-pod.yaml' "$S"
 # mixed 250G/240G disks need -f
 grep -q "ZPOOL create -f " "$S"
+grep -q "ZPOOL create -f -m none " "$S"
 echo PASS

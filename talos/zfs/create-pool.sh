@@ -130,7 +130,8 @@ for d in "${disks[@]}"; do
 done
 
 layout=$(pair_disks "${disks[@]}")
-cmd="$ZPOOL create -f -o ashift=12 -o autotrim=on -O compression=lz4 -O atime=off -O xattr=sa -O acltype=posixacl photos $layout"
+# Root dataset is not mounted: Talos root fs is read-only; zfs-localpv mounts volume datasets itself.
+cmd="$ZPOOL create -f -m none -o ashift=12 -o autotrim=on -O compression=lz4 -O atime=off -O xattr=sa -O acltype=posixacl photos $layout"
 echo "Planned command: $cmd"
 
 if [ "$YES" -ne 1 ]; then

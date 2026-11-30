@@ -84,12 +84,13 @@ Do not go on to the wipe until steps 5 to 7 pass. `talosctl wipe disk` refuses a
 
 ## Create the pool
 
-The pool has these settings: `ashift=12`, `autotrim=on`, and a root dataset with `compression=lz4 atime=off xattr=sa acltype=posixacl`. Its layout is `mirror A B mirror C D`, with the disks given by their by-path names.
+The pool has these settings: `ashift=12`, `autotrim=on`, `mountpoint=none` (the Talos root fs is read-only, and zfs-localpv mounts volume datasets itself), and a root dataset with `compression=lz4 atime=off xattr=sa acltype=posixacl`. Its layout is `mirror A B mirror C D`, with the disks given by their by-path names.
 
 1. Print the plan. It changes nothing: `talos/zfs/create-pool.sh --plan-only`.
 2. Read the plan. Each mirror should get one disk from controller `pci-0000:00:0d.0` and one from `pci-0000:00:14.0` where possible. Only sda is on `pci-0000:00:0d.0`, so sda pairs with one Kingston disk, and the other two Kingston disks pair together. Check every by-path in the plan against the table above. If one does not match, stop.
 3. Create the pool: `talos/zfs/create-pool.sh --yes`. The script passes `-f` to `zpool create` because mirror A mixes 250G and 240G disks.
 4. The script prints `zpool status photos` at the end and then deletes the admin pod. Check that every disk and both mirrors say `ONLINE`. Later checks use the pod again, see "Pool health".
+5. If create fails with 'cannot mount /photos', the pool exists: run `zfs set mountpoint=none photos` from the admin pod.
 
 ## Merge and verify
 
