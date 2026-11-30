@@ -1,0 +1,41 @@
+---
+{
+  apiVersion: "apps/v1",
+  kind: "Deployment",
+  metadata: {
+    name: "immich-valkey",
+  },
+  spec: {
+    template: {
+      metadata: {
+        labels: {
+          gems.abutt.dev/role: "valkey",
+        },
+      },
+      spec: {
+        automountServiceAccountToken: false,
+        securityContext: {
+          runAsNonRoot: true,
+          runAsUser: 999,
+          runAsGroup: 999,
+          fsGroup: 999,
+          seccompProfile: {
+            type: "RuntimeDefault",
+          },
+        },
+        containers: [{
+          name: "main",
+          securityContext: {
+            allowPrivilegeEscalation: false,
+            readOnlyRootFilesystem: true,
+            capabilities: {
+              drop: [
+                "ALL",
+              ],
+            },
+          },
+        }],
+      },
+    },
+  },
+}

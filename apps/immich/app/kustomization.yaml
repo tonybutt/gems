@@ -1,0 +1,38 @@
+---
+{
+  apiVersion: "kustomize.config.k8s.io/v1beta1",
+  kind: "Kustomization",
+  namespace: "immich",
+  resources: [
+    "manifests/immich.yaml",
+    "persistentvolumeclaim.yaml",
+  ],
+  patches: [{
+    path: "patches/server.yaml",
+    target: {
+      kind: "Deployment",
+      name: "immich-server",
+    },
+  }, {
+    path: "patches/machine-learning.yaml",
+    target: {
+      kind: "Deployment",
+      name: "immich-machine-learning",
+    },
+  }, {
+    path: "patches/valkey.yaml",
+    target: {
+      kind: "Deployment",
+      name: "immich-valkey",
+    },
+  }],
+  images: [{
+    name: "ghcr.io/immich-app/immich-server",
+    newTag: "v3.2.0",
+    digest: "sha256:ae13784ffcfcce8f4178113eb6661602a1fd1912f3d539880b8ac0dd95fc8ac2",
+  }, {
+    name: "ghcr.io/immich-app/immich-machine-learning",
+    newTag: "v3.2.0",
+    digest: "sha256:f8b2869891c861a58dde969d86e7ea8a186e6059a55886632ee3249e51fb574a",
+  }],
+}

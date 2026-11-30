@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+out=$(kustomize build apps/immich/app)
+for w in server:immich-server ml:immich-machine-learning valkey:immich-valkey; do
+  o=$(yq "select((.kind==\"Deployment\" or .kind==\"StatefulSet\") and .metadata.name==\"${w#*:}\")" <<<"$out")
+  [ "$(yq '.spec.template.metadata.labels["gems.abutt.dev/role"]' <<<"$o")" = "${w%%:*}" ]
+  [ "$(yq '.spec.template.spec.securityContext.runAsNonRoot' <<<"$o")" = true ]
+  [ "$(yq '.spec.template.spec.securityContext.seccompProfile.type' <<<"$o")" = RuntimeDefault ]
+  for q in '.securityContext.readOnlyRootFilesystem != true' '.securityContext.allowPrivilegeEscalation != false' '.securityContext.capabilities.drop[0] != "ALL"' '(.image | test("@sha256:[0-9a-f]{64}$")) | not'; do
+    [ "$(yq "[.spec.template.spec.containers[] | select($q)] | length" <<<"$o")" = 0 ]; done
+done
+for w in immich-server immich-machine-learning immich-valkey; do
+  o=$(yq "select((.kind==\"Deployment\" or .kind==\"StatefulSet\") and .metadata.name==\"${w}\")" <<<"$out")
+  n=$(yq "[.spec.template.spec.containers[] | (.envFrom // [])[] | select(.secretRef.name==\"immich-db\")] | length" <<<"$o")
+  m=$(yq "[.spec.template.spec.containers[] | (.env // [])[] | select(.valueFrom.secretKeyRef.name==\"immich-db\")] | length" <<<"$o")
+  if [ "$w" = immich-server ]; then [ "$n" -ge 1 ]; else [ "$n" = 0 ] && [ "$m" = 0 ]; fi
+done
+yq 'select(.kind=="Deployment" and .metadata.name=="immich-server") | .spec.template.spec.nodeSelector["kubernetes.io/hostname"]' <<<"$out" | grep -qx gem-master-0
+p=$(yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-library")' <<<"$out")
+[ "$(yq '.spec.storageClassName' <<<"$p")" = photos-ssd ]
+[ "$(yq '.spec.resources.requests.storage' <<<"$p")" = 200Gi ]
+yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-ml-cache") | .spec.storageClassName' <<<"$out" | grep -qx openebs-hostpath
+echo PASS

@@ -1,0 +1,52 @@
+---
+{
+  apiVersion: "apps/v1",
+  kind: "Deployment",
+  metadata: {
+    name: "immich-server",
+  },
+  spec: {
+    template: {
+      metadata: {
+        labels: {
+          gems.abutt.dev/role: "server",
+        },
+      },
+      spec: {
+        automountServiceAccountToken: false,
+        nodeSelector: {
+          kubernetes.io/hostname: "gem-master-0",
+        },
+        securityContext: {
+          runAsNonRoot: true,
+          runAsUser: 1000,
+          runAsGroup: 1000,
+          fsGroup: 1000,
+          seccompProfile: {
+            type: "RuntimeDefault",
+          },
+        },
+        containers: [{
+          name: "main",
+          securityContext: {
+            allowPrivilegeEscalation: false,
+            readOnlyRootFilesystem: true,
+            capabilities: {
+              drop: [
+                "ALL",
+              ],
+            },
+          },
+          volumeMounts: [{
+            name: "tmp",
+            mountPath: "/tmp",
+          }],
+        }],
+        volumes: [{
+          name: "tmp",
+          emptyDir: {},
+        }],
+      },
+    },
+  },
+}
