@@ -26,7 +26,7 @@ let
       echo "Upgrading ${node.name} (${node.ip}) to Talos v$VERSION..."
       ${pkgs.talosctl}/bin/talosctl upgrade \
         --talosconfig talos/gen/talosconfig \
-        --image "factory.talos.dev/metal-installer/${nodeConfig.schematic}:v$VERSION" \
+        --image "factory.talos.dev/metal-installer/${node.schematic or nodeConfig.schematic}:v$VERSION" \
         -n ${node.ip}
     ''
   ) talosNodes;

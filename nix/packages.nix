@@ -4,10 +4,12 @@
 let
   nodes = import ./nodes.nix;
 
-  # Format nodes as "name:ip:type" for shell
+  # Format nodes as "name:ip:type:schematic" for shell (a node's own schematic overrides the default)
   talosNodes = builtins.filter (n: n.os == "talos") nodes.nodes;
 
-  nodesArray = builtins.concatStringsSep " " (map (n: ''"${n.name}:${n.ip}:${n.type}"'') talosNodes);
+  nodesArray = builtins.concatStringsSep " " (
+    map (n: ''"${n.name}:${n.ip}:${n.type}:${n.schematic or nodes.schematic}"'') talosNodes
+  );
 
   firstControlPlane = (builtins.head (builtins.filter (n: n.type == "controlplane") nodes.nodes)).ip;
 

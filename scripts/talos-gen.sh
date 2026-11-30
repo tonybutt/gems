@@ -66,7 +66,7 @@ generate_configs() {
 
   # Generate per-node configs with all patches baked in
   for node in "${NODES[@]}"; do
-    IFS=':' read -r name _ip type <<< "$node"
+    IFS=':' read -r name _ip type schematic <<< "$node"
 
     role_patches=()
     if [ "$type" = "controlplane" ]; then
@@ -79,7 +79,7 @@ generate_configs() {
     echo "Generating config for $name ($type)..."
     talosctl gen config "$CLUSTER_NAME" "$CLUSTER_ENDPOINT" \
       --with-secrets "$SECRETS_FILE" \
-      --install-image "factory.talos.dev/metal-installer/$TALOS_SCHEMATIC:v$TALOS_VERSION" \
+      --install-image "factory.talos.dev/metal-installer/$schematic:v$TALOS_VERSION" \
       --kubernetes-version "$KUBERNETES_VERSION" \
       --config-patch "@$PATCHES_DIR/base.yaml" \
       "${role_patches[@]}" \
@@ -103,7 +103,7 @@ generate_configs() {
   echo "Adding endpoints to talosconfig..."
   ENDPOINTS=()
   for node in "${NODES[@]}"; do
-    IFS=':' read -r _name ip type <<< "$node"
+    IFS=':' read -r _name ip type _schematic <<< "$node"
     if [ "$type" = "controlplane" ]; then
       ENDPOINTS+=("$ip")
     fi
@@ -117,7 +117,7 @@ generate_configs() {
   echo ""
   echo "Configs generated:"
   for node in "${NODES[@]}"; do
-    IFS=':' read -r name _ip _type <<< "$node"
+    IFS=':' read -r name _ip _type _schematic <<< "$node"
     echo "  $GEN_DIR/$name.yaml"
   done
   echo "  $GEN_DIR/talosconfig"

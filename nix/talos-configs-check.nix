@@ -22,7 +22,7 @@ let
       "--with-secrets"
       "secrets.yaml"
       "--install-image"
-      "factory.talos.dev/metal-installer/${nodes.schematic}:v${nodes.versions.talos}"
+      "factory.talos.dev/metal-installer/${node.schematic or nodes.schematic}:v${nodes.versions.talos}"
       "--kubernetes-version"
       nodes.versions.kubernetes
     ]
@@ -47,6 +47,14 @@ let
     talosctl gen config ${escapeShellArgs (genArgs node)}
     talosctl validate -c ${node.name}.yaml -m metal
     ${doc "UserVolumeConfig" "${node.name}.yaml"} | grep -q '^name: openebs-local\b'
+    ${optionalString (node.name == "gem-master-0") ''
+      ${doc "UserVolumeConfig" "${node.name}.yaml"} | grep -q '^name: photos\b'
+      grep -q 'metal-installer/383176e2d75a9760ae4026be245113e2fce56e397eb8dcf72dcf1889f9fdc334:' ${node.name}.yaml
+      grep -q -- '- name: thunderbolt$' ${node.name}.yaml
+    ''}
+    ${optionalString (node.name != "gem-master-0") ''
+      grep -q 'metal-installer/${nodes.schematic}:' ${node.name}.yaml
+    ''}
     ${optionalString (node.type == "controlplane") ''
       ${doc "KubeProxyConfig" "${node.name}.yaml"} | grep -q '^enabled: false\b'
     ''}

@@ -7,6 +7,7 @@
 
   # Image Factory schematic for the installer image. ghcr.io/siderolabs/installer
   # is no longer published as of Talos 1.14. Vanilla schematic (no extensions).
+  # A node may override it with its own `schematic` attribute.
   schematic = "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba";
 
   versions = {
@@ -42,6 +43,9 @@
       ip = "192.168.86.35";
       type = "controlplane";
       os = "talos";
+      # vanilla + siderolabs/thunderbolt for the TB4 port carrying the photos SSD;
+      # the extension auto-authorizes every Thunderbolt device at boot.
+      schematic = "383176e2d75a9760ae4026be245113e2fce56e397eb8dcf72dcf1889f9fdc334";
     }
     {
       name = "gem-master-1";
