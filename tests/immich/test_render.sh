@@ -14,5 +14,5 @@ for d in immich-server immich-machine-learning; do
 ! yq '.metadata.name' $m | grep -qi postgres
 s='select(.kind=="Deployment" and .metadata.name=="immich-server") | .spec.template.spec'
 yq "$s | .containers[0].env[] | select(.name==\"DB_HOSTNAME\") | .value" $m | grep -qx immich-postgres
-yq "$s | .volumes[] | .persistentVolumeClaim.claimName" $m | grep -qx immich-library
+yq "$s | .volumes[] | .persistentVolumeClaim.claimName" $m | grep -qx immich-photos
 echo PASS

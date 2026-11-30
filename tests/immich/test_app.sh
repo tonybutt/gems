@@ -17,9 +17,11 @@ for w in immich-server immich-machine-learning immich-valkey; do
   if [ "$w" = immich-server ]; then [ "$n" -ge 1 ]; else [ "$n" = 0 ] && [ "$m" = 0 ]; fi
 done
 yq 'select(.kind=="Deployment" and .metadata.name=="immich-server") | .spec.template.spec.nodeSelector["kubernetes.io/hostname"]' <<<"$out" | grep -qx gem-master-0
-p=$(yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-library")' <<<"$out")
-[ "$(yq '.spec.storageClassName' <<<"$p")" = photos-ssd ]
-[ "$(yq '.spec.resources.requests.storage' <<<"$p")" = 200Gi ]
+p=$(yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-photos")' <<<"$out")
+[ "$(yq '.spec.storageClassName' <<<"$p")" = zfs-photos ]
+[ "$(yq '.spec.resources.requests.storage' <<<"$p")" = 400Gi ]
+[ "$(yq '.spec.accessModes[0]' <<<"$p")" = ReadWriteOnce ]
+[ -z "$(yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-library") | .kind' <<<"$out" | grep -v "^null$")" ]
 yq 'select(.kind=="PersistentVolumeClaim" and .metadata.name=="immich-ml-cache") | .spec.storageClassName' <<<"$out" | grep -qx openebs-hostpath
 for w in immich-server immich-machine-learning; do
   o=$(yq "select(.kind==\"Deployment\" and .metadata.name==\"${w}\")" <<<"$out")

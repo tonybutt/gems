@@ -5,7 +5,7 @@ out=$(kustomize build apps/immich)
 [ "$(yq 'select(.kind=="Namespace" and .metadata.name=="immich") | .metadata.labels["pod-security.kubernetes.io/enforce"]' <<<"$out")" = restricted ]
 [ "$(yq ea '[select(.kind != "Namespace" and .metadata.namespace != "immich")] | length' <<<"$out")" = 0 ]
 k=$(yq '.kind + "/" + .metadata.name' <<<"$out")
-for x in StatefulSet/immich-postgres Deployment/immich-server HTTPRoute/immich HTTPRoute/immich-lan PersistentVolumeClaim/immich-library; do grep -qx "$x" <<<"$k"; done
+for x in StatefulSet/immich-postgres Deployment/immich-server HTTPRoute/immich HTTPRoute/immich-lan PersistentVolumeClaim/immich-photos; do grep -qx "$x" <<<"$k"; done
 f=clusters/gems/apps/immich.yaml
 [ "$(yq '.metadata.name' $f)" = app-immich ]
 [ "$(yq '.spec.sourceRef.name' $f)" = app-immich ]

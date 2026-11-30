@@ -343,7 +343,7 @@ spec:
       volumes: 
         - name: data
           persistentVolumeClaim:
-            claimName: immich-library
+            claimName: immich-photos
 
 
   
