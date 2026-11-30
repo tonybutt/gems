@@ -1,0 +1,29 @@
+# chart: oci://ghcr.io/immich-app/immich-charts/immich
+# version: 0.13.4
+# repo:
+# namespace: immich
+# release-name: immich
+immich:
+  persistence:
+    library:
+      existingClaim: immich-library
+valkey:
+  enabled: true
+server:
+  enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            DB_HOSTNAME: immich-postgres
+          envFrom:
+            - secretRef:
+                name: immich-db
+machine-learning:
+  enabled: true
+  persistence:
+    cache:
+      enabled: true
+      type: persistentVolumeClaim
+      existingClaim: immich-ml-cache
