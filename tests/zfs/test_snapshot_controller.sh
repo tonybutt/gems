@@ -17,6 +17,9 @@ m=$d/manifests/snapshot-controller.yaml
 dep=$(yq 'select(.kind=="Deployment" and .metadata.name=="snapshot-controller")' $m)
 [ "$(yq '.metadata.namespace' <<<"$dep")" = kube-system ]
 [[ "$(yq '.spec.template.spec.containers[0].image' <<<"$dep")" =~ ^registry\.k8s\.io/sig-storage/snapshot-controller:v[0-9]+\.[0-9]+\.[0-9]+ ]]
+# group snapshot CRDs are not installed, so the gate must be explicitly off
+[ "$(yq '.spec.template.spec.containers[0].args[]' <<<"$dep" | grep -c -- "^--feature-gates=CSIVolumeGroupSnapshot=false$")" = 1 ]
+! grep -q "CSIVolumeGroupSnapshot=true" $m
 # no_duplicate_crds
 [ "$(yq ea '[select(.kind=="CustomResourceDefinition")] | length' $m)" = 0 ]
 kustomize build infrastructure/controllers >"$tmp.out"

@@ -5,3 +5,8 @@
 # release-name: snapshot-controller
 # CRDs (snapshot.storage.k8s.io v1) are already installed in the cluster.
 installCRDs: false
+# VolumeGroupSnapshot CRDs are intentionally not installed; the controller
+# crash-loops listing them when this gate is on (chart default is true).
+controller:
+  args:
+    featureGates: CSIVolumeGroupSnapshot=false
