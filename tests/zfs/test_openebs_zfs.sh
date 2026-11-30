@@ -30,6 +30,10 @@ ob=$(mktemp); trap 'rm -f "$tmp" "$h" "$ob"' EXIT
 kustomize build infrastructure/controllers/openebs >"$ob"
 [ "$(yq 'select(.kind=="Deployment" and .metadata.name=="openebs-zfs-localpv-controller") | .spec.template.spec.containers[].name' "$ob" | grep -c '^snapshot-controller$' || true)" = 0 ]
 [ "$(yq 'select(.kind=="Deployment" and .metadata.name=="openebs-zfs-localpv-controller") | .spec.template.spec.containers[].name' "$ob" | grep -c '^csi-snapshotter$')" = 1 ]
+# Talos root is read-only outside /var: keys hostPath must live under /var, never /home
+kp=$(yq 'select(.kind=="DaemonSet" and .metadata.name=="openebs-zfs-localpv-node") | .spec.template.spec.volumes[] | select(.name=="encr-keys") | .hostPath.path' $m)
+[ "$kp" = /var/openebs/zfs-keys ]
+! yq 'select(.kind=="DaemonSet") | .spec.template.spec.volumes[].hostPath.path' $m | grep -q "^/home"
 # host zfs wrapper chroots into the host, so host libc is used (no glibc/musl mismatch)
 [ "$(yq 'select(.kind=="ConfigMap" and .metadata.name=="openebs-zfspv-bin") | .data.zfs' $m | grep -c '/usr/local/sbin/zfs')" -ge 1 ]
 echo PASS

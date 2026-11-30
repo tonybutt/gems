@@ -47,6 +47,8 @@ zfs-localpv:
     # Talos zfs extension installs host binaries under /usr/local/sbin
     bin: /usr/local/sbin/zfs
   zfsNode:
+    # Talos root is read-only outside /var; chart default /home/keys cannot be created
+    encrKeysDir: /var/openebs/zfs-keys
     nodeSelector:
       kubernetes.io/hostname: gem-master-0
     tolerations:

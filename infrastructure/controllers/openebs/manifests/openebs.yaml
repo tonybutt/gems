@@ -2834,7 +2834,7 @@ spec:
             type: Directory
         - name: encr-keys
           hostPath:
-            path: /home/keys
+            path: /var/openebs/zfs-keys
             type: DirectoryOrCreate
         - name: chroot-zfs
           configMap:
