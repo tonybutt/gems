@@ -43,9 +43,9 @@
       ip = "192.168.86.35";
       type = "controlplane";
       os = "talos";
-      # vanilla + siderolabs/thunderbolt for the TB4 port carrying the photos SSD;
-      # the extension auto-authorizes every Thunderbolt device at boot.
-      schematic = "383176e2d75a9760ae4026be245113e2fce56e397eb8dcf72dcf1889f9fdc334";
+      # vanilla + thunderbolt + zfs. The thunderbolt extension auto-authorizes
+      # every Thunderbolt device at boot.
+      schematic = "85640eb7fbf50f5798b19dc14a2e446aa40254df0f5df6378b9184bca815002f";
     }
     {
       name = "gem-master-1";

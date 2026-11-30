@@ -19,7 +19,7 @@ grep -q 'metal-installer/\$TALOS_SCHEMATIC:v' "$f"
 nodes=$(nix eval --impure --raw --expr '
   let n = import ./nix/nodes.nix;
   in builtins.concatStringsSep " " (map (x: "${x.name}:${x.ip}:${x.type}:${x.schematic or n.schematic}") n.nodes)')
-grep -q 'gem-master-0:192.168.86.35:controlplane:383176e2d75a9760ae4026be245113e2fce56e397eb8dcf72dcf1889f9fdc334' <<<"$nodes"
+grep -q 'gem-master-0:192.168.86.35:controlplane:85640eb7fbf50f5798b19dc14a2e446aa40254df0f5df6378b9184bca815002f' <<<"$nodes"
 grep -q 'gem-worker-1:192.168.86.33:worker:376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba' <<<"$nodes"
 grep -q 'n.schematic or nodes.schematic' nix/packages.nix
 grep -q 'node.schematic or nodeConfig.schematic' nix/shell.nix

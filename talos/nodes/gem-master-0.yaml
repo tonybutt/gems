@@ -15,14 +15,4 @@ machine:
   kernel:
     modules:
       - name: thunderbolt
----
-apiVersion: v1alpha1
-kind: UserVolumeConfig
-name: photos
-provisioning:
-  diskSelector:
-    match: disk.transport == "usb" && !system_disk && disk.size > 200u * GB && disk.size < 300u * GB
-  minSize: 200GiB
-  grow: true
-filesystem:
-  type: xfs
+      - name: zfs

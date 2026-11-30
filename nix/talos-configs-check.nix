@@ -48,9 +48,9 @@ let
     talosctl validate -c ${node.name}.yaml -m metal
     ${doc "UserVolumeConfig" "${node.name}.yaml"} | grep -q '^name: openebs-local\b'
     ${optionalString (node.name == "gem-master-0") ''
-      ${doc "UserVolumeConfig" "${node.name}.yaml"} | grep -q '^name: photos\b'
-      grep -q 'metal-installer/383176e2d75a9760ae4026be245113e2fce56e397eb8dcf72dcf1889f9fdc334:' ${node.name}.yaml
+      grep -q 'metal-installer/85640eb7fbf50f5798b19dc14a2e446aa40254df0f5df6378b9184bca815002f:' ${node.name}.yaml
       grep -q -- '- name: thunderbolt$' ${node.name}.yaml
+      grep -q -- '- name: zfs$' ${node.name}.yaml
     ''}
     ${optionalString (node.name != "gem-master-0") ''
       grep -q 'metal-installer/${nodes.schematic}:' ${node.name}.yaml
