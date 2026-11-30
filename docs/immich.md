@@ -34,6 +34,22 @@ Some routers block public names that resolve to private addresses. This is calle
 2. Sign up. The first account created becomes the admin.
 3. Create a local account for each family member. Logins are local Immich accounts, not Kanidm.
 
+## Google login
+
+Immich reads its login settings from a SOPS-encrypted Secret, `apps/immich/app/secrets/immich-config.encrypted.yaml`. It holds the Google OAuth settings and keeps password login on. The Secret ships with placeholder values, so Google login does not work until you put in the real ones.
+
+1. In Google Cloud Console, set up the OAuth consent screen as External, and add each family member as a test user.
+2. Create an OAuth client of type Web application, with these authorised redirect URIs:
+   - `https://immich.abutt.dev/auth/login`
+   - `https://immich.abutt.dev/user-settings`
+   - `https://immich.abutt.dev/api/oauth/mobile-redirect`
+3. Put the client ID and secret in with `sops apps/immich/app/secrets/immich-config.encrypted.yaml`. Replace `REPLACE_ME_CLIENT_ID` and `REPLACE_ME_CLIENT_SECRET` inside the `immich.json` value, then save.
+4. Commit and push. Flux applies the Secret and Reloader restarts the Immich server.
+
+System settings are now read-only in the admin UI. Change them in the Secret through Git.
+
+Auto-register is off. Create each family account first in Immich, with the same email as their Google account. Google login then links to that account.
+
 ## Pixel app
 
 1. Install the Immich app on each Pixel and set the server URL to `https://immich.abutt.dev`.

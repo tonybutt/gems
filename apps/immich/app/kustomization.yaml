@@ -6,6 +6,7 @@
   resources: [
     "manifests/immich.yaml",
     "persistentvolumeclaim.yaml",
+    "secrets/immich-config.encrypted.yaml",
   ],
   patches: [{
     path: "patches/server.yaml",

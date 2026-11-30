@@ -4,6 +4,9 @@
   kind: "Deployment",
   metadata: {
     name: "immich-server",
+    annotations: {
+      secret.reloader.stakater.com/reload: "immich-config",
+    },
   },
   spec: {
     template: {
@@ -37,14 +40,32 @@
               ],
             },
           },
+          env: [{
+            name: "IMMICH_CONFIG_FILE",
+            value: "/config/immich.json",
+          }],
           volumeMounts: [{
             name: "tmp",
             mountPath: "/tmp",
+          }, {
+            name: "config",
+            mountPath: "/config",
+            readOnly: true,
           }],
         }],
         volumes: [{
           name: "tmp",
           emptyDir: {},
+        }, {
+          name: "config",
+          secret: {
+            secretName: "immich-config",
+            items: [{
+              key: "immich.json",
+              path: "immich.json",
+            }],
+            defaultMode: 288,
+          },
         }],
       },
     },
