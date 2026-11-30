@@ -5,6 +5,7 @@
   namespace: "openebs",
   resources: [
     "storageclass.yaml",
-    "storageclass-photos-ssd.yaml",
+    "storageclass-zfs-photos.yaml",
+    "volumesnapshotclass-zfs-photos.yaml",
   ],
 }

@@ -3,23 +3,23 @@
   apiVersion: "storage.k8s.io/v1",
   kind: "StorageClass",
   metadata: {
-    name: "photos-ssd",
+    name: "zfs-photos",
     namespace: "openebs",
     annotations: {
       kustomize.toolkit.fluxcd.io/force: "enabled",
-      cas.openebs.io/config: "\
-         - name: StorageType\n\
-        \  value: hostpath\n\
-         - name: BasePath\n\
-        \  value: /var/mnt/photos\n\
-        ",
     },
   },
-  provisioner: "openebs.io/local",
+  provisioner: "zfs.csi.openebs.io",
   volumeBindingMode: "WaitForFirstConsumer",
   reclaimPolicy: "Retain",
+  allowVolumeExpansion: true,
   parameters: {
-    hostpath: "/var/mnt/photos",
+    poolname: "photos",
+    fstype: "zfs",
+    recordsize: "1M",
+    compression: "lz4",
+    dedup: "off",
+    thinprovision: "yes",
   },
   allowedTopologies: [{
     matchLabelExpressions: [{
